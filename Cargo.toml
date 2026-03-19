@@ -1,3 +1,6 @@
+[workspace]
+members = [".", "crates/healpix-wasm"]
+
 [package]
 name = "healpix-geo"
 version = "0.0.12"

@@ -1,0 +1,16 @@
+[package]
+name = "healpix-wasm"
+version = "0.1.0"
+edition = "2024"
+description = "HEALPix geometry for JavaScript/WASM — cell vertex positions and Z-order curve"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+cdshealpix = { git = "https://github.com/cds-astro/cds-healpix-rust.git", rev = "6c2ab0f45acafc7506abd462ef024769854e13bd", version = "0.8.1" }
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"
