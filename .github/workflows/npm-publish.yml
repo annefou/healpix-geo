@@ -1,0 +1,55 @@
+name: Publish to npm
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build WASM and publish to npm
+    if: github.repository == 'EOPF-DGGS/healpix-geo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        run: cargo install wasm-pack
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Build WASM package
+        working-directory: crates/healpix-wasm
+        run: wasm-pack build --target bundler --scope eopf-dggs --out-dir pkg
+
+      - name: Set package name and version from release tag
+        working-directory: crates/healpix-wasm/pkg
+        run: |
+          # Extract version from git tag (e.g., v0.2.0 → 0.2.0)
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "Publishing @eopf-dggs/healpix-geo@${VERSION}"
+          # Update package.json with correct name and version
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json'));
+            pkg.name = '@eopf-dggs/healpix-geo';
+            pkg.version = '${VERSION}';
+            pkg.repository = { type: 'git', url: 'https://github.com/EOPF-DGGS/healpix-geo' };
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          "
+
+      - name: Publish to npm
+        working-directory: crates/healpix-wasm/pkg
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
